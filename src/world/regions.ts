@@ -85,7 +85,7 @@ export const REGIONS: Region[] = [
   {
     id: 'thalamus', name: 'Thalamus', houses: ['No account', 'Stays on your phone', 'Safe-at-home'], kicker: 'Thalamus · Guard',
     title: 'Yours alone.',
-    body: 'No account. Everything you write stays on your phone. Safe-at-home mode can hide the app behind a calculator.',
+    body: 'No account. Your moods, journal and letters are kept on your phone. Only what you ask a companion about is sent, to get you a reply. Safe-at-home mode can hide the app behind a calculator.',
     fact: 'The thalamus works like a relay station, passing signals from your senses on to the rest of the brain.',
     route: '/settings', cta: 'Privacy settings', color: '#ffd59a', at: [0, -0.04, 0], radius: 0.3, view: [-120, 26, 3.6],
   },

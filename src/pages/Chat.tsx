@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useState, useRef, useEffect } from 'react'
 import { Plus, MessageCircle, Trash2, LifeBuoy, History, ArrowUp, ChevronDown, Check, Brain } from 'lucide-react'
 import { streamChat, checkOllamaConnection } from '../lib/ai'
@@ -39,6 +40,7 @@ export default function Chat() {
 
   const chooseCompanion = (id: string) => {
     if (id !== companionId && messages.length > 0) {
+      abortRef.current?.abort()
       // A new voice starts a fresh conversation; the old one stays in history.
       setActiveId(null)
       setMessages([])
@@ -77,7 +79,11 @@ export default function Chat() {
     setConversations(convs.map(c => ({ id: c.id, title: c.title, createdAt: c.createdAt })))
   }
 
+  // A reply still arriving belongs to the chat being left, so stop it.
+  const stopReply = () => abortRef.current?.abort()
+
   const newConversation = () => {
+    stopReply()
     const id = `chat-${Date.now()}`
     setActiveId(id)
     setMessages([])
@@ -110,6 +116,11 @@ export default function Chat() {
     setStreaming(true)
     setStreamContent('')
 
+    // Keep their words even if the reply never comes.
+    const title = newMessages[0].content.slice(0, 50) + (newMessages[0].content.length > 50 ? '...' : '')
+    await saveConversation(convId, title, newMessages, companionId)
+    loadConversations()
+
     abortRef.current = new AbortController()
 
     try {
@@ -131,7 +142,6 @@ export default function Chat() {
       setMessages(finalMessages)
       setStreamContent('')
 
-      const title = newMessages[0].content.slice(0, 50) + (newMessages[0].content.length > 50 ? '...' : '')
       await saveConversation(convId, title, finalMessages, companionId)
       loadConversations()
     } catch (err) {
@@ -151,6 +161,8 @@ export default function Chat() {
   }
 
   const handleDelete = async (id: string) => {
+    if (!window.confirm('Delete this conversation? This cannot be undone.')) return
+    if (activeId === id) stopReply()
     await deleteConversation(id)
     if (activeId === id) {
       setActiveId(null)
@@ -160,6 +172,7 @@ export default function Chat() {
   }
 
   const loadConv = async (id: string) => {
+    if (id !== activeId) stopReply()
     const convs = await getAllConversations()
     const conv = convs.find(c => c.id === id)
     if (conv) {
@@ -350,7 +363,8 @@ export default function Chat() {
           </div>
         </div>
       </div>
-      {showPicker && (
+      {/* Drawn on the body: inside the page the tab bar covers the last companion. */}
+      {showPicker && createPortal(
         <div className="fixed inset-0 z-[70] flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-label="Choose a companion">
           <button aria-label="Close" onClick={() => setShowPicker(false)} className="absolute inset-0 bg-black/30 fade-in" />
           <div className="sheet-in relative w-full md:max-w-md bg-[var(--color-surface)] rounded-t-[28px] md:rounded-[28px] p-5" style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}>
@@ -370,7 +384,8 @@ export default function Chat() {
             </div>
             {messages.length > 0 && <p className="text-xs text-[var(--color-on-surface-muted)] mt-3">Switching starts a new conversation. This one stays in your history.</p>}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

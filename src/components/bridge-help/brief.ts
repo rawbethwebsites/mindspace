@@ -3,9 +3,7 @@ import { getJournalEntries } from '../../lib/db'
 import { getTrustedPeople } from '../../lib/db'
 import { getActivities } from '../../lib/db'
 
-/** Mood tag clusters for the brief */
-const POSITIVE = new Set(['good', 'great', 'calm', 'hopeful', 'grateful', 'proud', 'peaceful', 'motivated'])
-const STRUGGLING = new Set(['struggling', 'low', 'anxious', 'overwhelmed', 'numb', 'irritable', 'hopeless', 'exhausted', 'lonely'])
+import { tagLabel } from '../../features/b-tags'
 
 export interface FourteenDayBrief {
   days: number
@@ -38,21 +36,18 @@ export async function buildFourteenDayBrief(): Promise<FourteenDayBrief> {
   let positiveDays = 0
   let strugglingDays = 0
   const tagCounts = new Map<string, number>()
-  const daysWithMood = new Set<string>()
 
   for (const m of moods) {
     if (m.createdAt < cutoff) continue
-    const day = new Date(m.createdAt).toDateString()
-    daysWithMood.add(day)
-    const tags = (m as any).tags ? (m as any).tags.filter((t: string) => t) : []
-    for (const t of tags) tagCounts.set(t, (tagCounts.get(t) || 0) + 1)
-    if (tags.some((t: string) => POSITIVE.has(t))) positiveDays++
-    if (tags.some((t: string) => STRUGGLING.has(t))) strugglingDays++
+    for (const t of m.tags ?? []) tagCounts.set(t, (tagCounts.get(t) || 0) + 1)
+    // The mood itself decides the day: 0 Struggling, 1 Low, 2 Okay, 3 Good, 4 Great.
+    if (m.mood >= 3) positiveDays++
+    if (m.mood <= 1) strugglingDays++
   }
 
   let mostCommonTag: string | null = null
   let maxCount = 0
-  for (const [tag, count] of tagCounts) if (count > maxCount) { maxCount = count; mostCommonTag = tag }
+  for (const [tag, count] of tagCounts) if (count > maxCount) { maxCount = count; mostCommonTag = tagLabel(tag) }
 
   const breathing = activities.filter((a) => a.kind === 'breathing-complete')
   const heartChecks = activities.filter((a) => a.kind === 'heart-check')
@@ -92,7 +87,7 @@ export function formatBriefForClinician(b: FourteenDayBrief): string {
     '',
     'Notes:',
     '- Heart-rate estimates are from a phone-camera PPG sensor; they are estimates only, not medical readings.',
-    '- All data stored locally on the user\'s device. Nothing is transmitted.',
+    '- This summary was made on the user\'s own device from what they logged there.',
     '- This summary is intended to support, not replace, clinical assessment.',
   ]
   return lines.join('\n')

@@ -1,6 +1,6 @@
 import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import '@fontsource-variable/bricolage-grotesque/standard.css'
 import './index.css'
 import '@fontsource/instrument-serif/400.css'
@@ -21,6 +21,7 @@ import Resources from './pages/Resources.tsx'
 import Tools from './pages/Tools.tsx'
 import Settings from './pages/Settings.tsx'
 import { features } from './features'
+import SafeModeGuard from './components/safe-mode/SafeModeGuard'
 const World = lazy(() => import('./world/World'))
 
 if (import.meta.env.VITE_DEMO_SEED === 'true') {
@@ -39,7 +40,7 @@ applyLook(loadLook())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-      <BrowserRouter>
+      <SafeModeGuard><BrowserRouter>
         <Routes>
           <Route path="/world" element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#120f1c' }} />}><World /></Suspense>} />
           <Route path="/" element={<App />}>
@@ -52,8 +53,9 @@ createRoot(document.getElementById('root')!).render(
             <Route path="tools" element={<Tools />} />
             <Route path="settings" element={<Settings />} />
             {features.map((f) => <Route key={f.id} path={f.route.replace(/^\//, '')} element={f.element} />)}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </BrowserRouter></SafeModeGuard>
   </StrictMode>,
 )

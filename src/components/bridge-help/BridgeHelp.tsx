@@ -151,7 +151,7 @@ export default function BridgeHelp() {
 
         {/* Reminder */}
         <div className="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-center text-sm text-[var(--color-on-surface-muted)]">
-          <p>All data stays on your phone. Nothing is sent anywhere.</p>
+          <p>This summary is made on your phone. It only leaves if you share it.</p>
           <p className="mt-1">Heart-rate estimates are from a phone-camera sensor — <strong>estimates only, not medical readings.</strong></p>
         </div>
       </main>

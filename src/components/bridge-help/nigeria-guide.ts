@@ -49,7 +49,7 @@ FOR FAMILY AND FRIENDS
 - Offer to make the call with them, or go with them to the first visit.
 - If they mention suicide, don't promise to keep it secret. Safety comes first.
 
-Shared from Mindspace. Everything in the app stays on your phone.
+Shared from Mindspace.
 `
 
 export function shareNigeriaGuide(): void {

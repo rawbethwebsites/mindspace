@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MoonStar, Loader2 } from 'lucide-react'
-import { getTodayMood, getJournalEntries } from '../../lib/db'
+import { getTodayMood, getJournalEntries, localDay } from '../../lib/db'
 import { streamChat, AI_ENABLED } from '../../lib/ai'
 import { detectCrisis } from '../../lib/crisis'
 
@@ -24,7 +24,7 @@ export default function TonightStory() {
       const [today, journal] = await Promise.all([getTodayMood(), getJournalEntries()])
       const dayBits: string[] = []
       if (today) dayBits.push(`Today's check-in said they felt ${['struggling', 'low', 'okay', 'good', 'great'][today.mood]}.`)
-      const todayTitles = journal.filter((j) => j.title.trim()).slice(0, 3).map((j) => `a piece called "${j.title.trim()}"`)
+      const todayTitles = journal.filter((j) => j.title.trim() && localDay(new Date(j.createdAt)) === localDay()).slice(0, 3).map((j) => `a piece called "${j.title.trim()}"`)
       if (todayTitles.length) dayBits.push(`Earlier they wrote ${todayTitles.join(' and ')}.`)
       const seed = dayBits.length
         ? `Here is what today held for this person: ${dayBits.join(' ')} Weave a soft, dreamlike version of this day into a short bedtime story. Change names and details freely; keep it gentle and low.`

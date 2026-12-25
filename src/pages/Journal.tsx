@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BookOpen, Sparkles, Trash2, Loader2, Plus } from 'lucide-react'
 import { getJournalEntries, saveJournalEntry, deleteJournalEntry, addWin } from '../lib/db'
 import { getJournalReflection, AI_ENABLED } from '../lib/ai'
+import { showCrisisIfNeeded } from '../lib/crisis'
 import { useEffect } from 'react'
 
 type Entry = { id: string; title: string; body: string; reflection?: string; createdAt: number; updatedAt: number }
@@ -42,13 +43,22 @@ export default function Journal() {
 
   const handleSave = async () => {
     if (!title.trim() && !body.trim()) return
+    showCrisisIfNeeded(`${title}\n${body}`)
     const id = editId || `journal-${Date.now()}`
     await saveJournalEntry(id, title.trim() || 'Untitled', body.trim(), reflection)
     setEditing(false)
     loadEntries()
   }
 
+  const handleCancel = () => {
+    const original = entries.find((e) => e.id === editId)
+    const changed = title !== (original?.title ?? '') || body !== (original?.body ?? '')
+    if (changed && !window.confirm('Leave without saving what you wrote?')) return
+    setEditing(false)
+  }
+
   const handleDelete = async (id: string) => {
+    if (!window.confirm('Delete this entry? This cannot be undone.')) return
     await deleteJournalEntry(id)
     loadEntries()
   }
@@ -62,6 +72,7 @@ export default function Journal() {
 
   const handleReflection = async () => {
     if (!body.trim()) return
+    showCrisisIfNeeded(body)
     setGettingReflection(true)
     try {
       const r = await getJournalReflection(body)
@@ -82,7 +93,7 @@ export default function Journal() {
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <h1 className="page-title text-2xl">{editId ? 'Edit Entry' : 'New Entry'}</h1>
-            <button onClick={() => setEditing(false)} className="text-sm text-[var(--color-on-surface-muted)] hover:text-[var(--color-on-surface)]">Cancel</button>
+            <button onClick={handleCancel} className="text-sm text-[var(--color-on-surface-muted)] hover:text-[var(--color-on-surface)]">Cancel</button>
           </div>
 
           <input
@@ -141,7 +152,7 @@ export default function Journal() {
           <div>
             <p className="page-kicker mb-2">Private reflection</p>
             <h1 className="page-title mb-2">Journal</h1>
-            <p className="page-subtitle">{AI_ENABLED ? 'Write freely, keep it on device, and ask for a gentle reflection when you want one.' : 'Write freely. Your entries stay on this device.'}</p>
+            <p className="page-subtitle">{AI_ENABLED ? 'Write freely. Entries stay on this device. If you ask for a reflection, that entry goes to our AI to get one.' : 'Write freely. Your entries stay on this device.'}</p>
           </div>
           <button
             onClick={newEntry}
@@ -180,14 +191,14 @@ export default function Journal() {
                       onClick={(e) => { e.stopPropagation(); handleAddToWins(entry) }}
                       aria-label="Add this entry to your wins jar"
                       title="Add to wins jar"
-                      className="opacity-0 group-hover:opacity-100 text-[var(--color-on-surface-muted)] hover:text-[var(--color-primary)] transition-all min-w-[32px] min-h-[32px] flex items-center justify-center"
+                      className="md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 text-[var(--color-on-surface-muted)] hover:text-[var(--color-primary)] transition-all min-w-[44px] min-h-[44px] flex items-center justify-center"
                     >
                       <Sparkles size={15} aria-hidden="true" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDelete(entry.id) }}
                       aria-label="Delete this entry"
-                      className="opacity-0 group-hover:opacity-100 text-[var(--color-on-surface-muted)] hover:text-[var(--color-error)] transition-all min-w-[32px] min-h-[32px] flex items-center justify-center"
+                      className="md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 text-[var(--color-on-surface-muted)] hover:text-[var(--color-error)] transition-all min-w-[44px] min-h-[44px] flex items-center justify-center"
                     >
                       <Trash2 size={16} aria-hidden="true" />
                     </button>

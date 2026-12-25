@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Users, UserPlus, Trash2, Sun, CloudSun, CloudRain, Check, AlertTriangle } from 'lucide-react'
 import {
   getTrustedPeople,
@@ -68,15 +69,15 @@ export default function QuietSignal() {
         {/* People list */}
         <div className="space-y-3 mb-4">
           {people.map((p) => (
-            <div key={p.id} className="card p-4 flex items-center gap-3">
+            <div key={p.id} className="card p-4 flex flex-wrap items-center gap-3">
               <span className="icon-tile w-11 h-11 shrink-0"><Users size={20} aria-hidden="true" /></span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-[60%] md:basis-0">
                 <p className="font-semibold text-[var(--text)] truncate">{p.name}</p>
                 <p className="text-sm text-[var(--text-muted)]">{p.phone}</p>
               </div>
               <button
                 onClick={() => { setPickFor(p); setSentNote('') }}
-                className="btn-sunset press px-4 py-2 text-sm min-h-[44px]"
+                className="btn-sunset press flex-1 md:flex-none px-4 py-2 text-sm min-h-[44px]"
               >
                 Send my weather
               </button>
@@ -144,8 +145,8 @@ export default function QuietSignal() {
           )
         )}
 
-        {/* Weather picker sheet */}
-        {pickFor && (
+        {/* Weather picker sheet. Drawn on the body: inside the page the tab bar covers its last choice. */}
+        {pickFor && createPortal(
           <div className="fixed inset-0 z-[80] flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-label="Pick your weather">
             <button aria-label="Close" onClick={() => setPickFor(null)} className="absolute inset-0 bg-black/40 fade-in" />
             <div
@@ -176,7 +177,8 @@ export default function QuietSignal() {
                 })}
               </div>
             </div>
-          </div>
+          </div>,
+          document.body,
         )}
 
         {/* Sent confirmation */}

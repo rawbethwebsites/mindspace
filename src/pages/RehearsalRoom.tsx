@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, PauseCircle, RotateCcw } from 'lucide-react'
 import { streamChat, AI_ENABLED } from '../lib/ai'
-import { detectCrisis } from '../lib/crisis'
+import { detectCrisis, showCrisisIfNeeded } from '../lib/crisis'
 import { getCompanion, loadCompanionId } from '../lib/companions'
 
 type Role = 'boss' | 'parent' | 'partner' | 'friend' | 'other'
@@ -153,7 +153,7 @@ export default function RehearsalRoom() {
           </div>
 
           <button
-            onClick={() => setMode('play')}
+            onClick={() => { showCrisisIfNeeded(`${context}\n${want}`); setMode('play') }}
             disabled={!want.trim()}
             className="btn-sunset w-full py-3 disabled:opacity-40 min-h-[48px]"
           >

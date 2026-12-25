@@ -1,4 +1,4 @@
-import { assertMethod, getFreeLlmConfig, providerHeaders, readBody, sendJson } from './_freellm.js'
+import { assertMethod, askFreeLlm, readBody, sendJson } from './_freellm.js'
 import { claudeEnabled, claude, CLAUDE_MODEL, LIMITS, toClaude, REFUSAL_REPLY } from './_claude.js'
 
 export default async function handler(req, res) {
@@ -33,16 +33,9 @@ export default async function handler(req, res) {
       return
     }
 
-    const { apiKey, baseUrl, model } = getFreeLlmConfig()
-
-    const upstream = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: providerHeaders(apiKey),
-      body: JSON.stringify({
-        model,
-        messages,
-        stream: true,
-      }),
+    const upstream = await askFreeLlm({
+      messages,
+      stream: true,
     })
 
     if (!upstream.ok || !upstream.body) {

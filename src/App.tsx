@@ -110,7 +110,12 @@ export default function App() {
   // On the website, a first-time visitor starts in the 3D world; the phone app opens straight into the app.
   let entered = true
   // Website: every new visit opens on the brain; inside one visit, the app stays the app.
-  try { entered = !!sessionStorage.getItem('mindspace-entered') } catch { /* private mode */ }
+  // A link to a page inside, or from the TBN app (/?app=1), is already past the front door.
+  const direct = location.pathname !== '/' || new URLSearchParams(location.search).has('app')
+  try {
+    if (direct) sessionStorage.setItem('mindspace-entered', '1')
+    entered = direct || !!sessionStorage.getItem('mindspace-entered')
+  } catch { entered = direct }
   if (!Capacitor.isNativePlatform() && !entered && location.pathname === '/') return <Navigate to="/world" replace />
 
   if (!acknowledged) {
