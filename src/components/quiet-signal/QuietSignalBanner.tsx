@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { HeartHandshake, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getMoods } from '../../lib/db'
 import { isWeatherBannerDue } from './helpers'
 
@@ -8,7 +8,8 @@ import { isWeatherBannerDue } from './helpers'
 // asks "Want to let your people know?". Dismissable; never shows again until the
 // pattern changes (the dismissal is remembered per streak of low days).
 export default function QuietSignalBanner() {
-  const [show, setShow] = useState(false)
+  const { pathname } = useLocation()
+  const [lowDay, setLowDay] = useState<string | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -19,17 +20,18 @@ export default function QuietSignalBanner() {
         // Remember which low-day the banner was dismissed on; show once per pattern change.
         const lastLowDay = moods[moods.length - 1].date
         if (localStorage.getItem('mindspace-quiet-dismissed') === lastLowDay) return
-        setShow(true)
+        setLowDay(lastLowDay)
       } catch { /* never nag about a broken read */ }
     })()
     return () => { alive = false }
   }, [])
 
-  if (!show) return null
+  // Only on Home: elsewhere it sits on top of buttons, even on the page it links to.
+  if (!lowDay || pathname !== '/') return null
 
   const dismiss = () => {
-    try { localStorage.setItem('mindspace-quiet-dismissed', new Date().toISOString().slice(0, 10)) } catch { /* private mode */ }
-    setShow(false)
+    try { localStorage.setItem('mindspace-quiet-dismissed', lowDay) } catch { /* private mode */ }
+    setLowDay(null)
   }
 
   return (
