@@ -23,7 +23,7 @@ export default function LetterToFuture() {
   }
 
   return (
-    <div className="app-page">
+    <div className="app-page roomy">
       <div className="max-w-2xl mx-auto">
         <p className="page-kicker mb-2">Letter to future you</p>
         <h1 className="page-title mb-2">Write while the light is here</h1>

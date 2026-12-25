@@ -1,8 +1,24 @@
 import { Link } from 'react-router-dom'
-import { Settings as SettingsIcon, ArrowRight, Wind } from 'lucide-react'
+import { Settings as SettingsIcon, ArrowRight, Wind, Compass } from 'lucide-react'
 import { features } from '../features'
+import { usePhone } from '../components/OneScreen'
 
 export default function Tools() {
+  if (usePhone()) return (
+    <div className="app-page fit">
+      <div>
+        <div className="flex items-center justify-between">
+          <h1 className="page-title">Tools</h1>
+          <Link to="/settings" aria-label="Settings" className="press w-[44px] h-[44px] rounded-full flex items-center justify-center border border-[var(--border)] text-[var(--text)]"><SettingsIcon size={18} aria-hidden="true" /></Link>
+        </div>
+        <nav aria-label="Tools" className="tool-grid grow">
+          {[{ id: 'exercises', route: '/exercises', title: 'Breathe and ground', icon: Wind }, ...features, { id: 'tour', route: '/world', title: 'Take the tour', icon: Compass }].map((t) => (
+            <Link key={t.id} to={t.route} className="card press"><span className="icon-tile w-9 h-9"><t.icon size={18} aria-hidden="true" /></span><b>{t.title}</b></Link>
+          ))}
+        </nav>
+      </div>
+    </div>
+  )
   return (
     <div className="app-page">
       <div className="max-w-3xl mx-auto">

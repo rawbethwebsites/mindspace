@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Plus, Trash2, Eye, EyeOff, Pencil, AlertTriangle } from 'lucide-react'
 import { getMemories, saveMemory, updateMemory, deleteMemory, clearMemories, type StoredMemory } from '../lib/db'
+import { Pages, usePhone } from './OneScreen'
 
 // Settings section: the list of facts the companion will remember, plus
 // add/edit/toggle/delete and a "forget everything" escape hatch.
 export default function MemorySettings() {
+  const phone = usePhone()
   const [memories, setMemories] = useState<StoredMemory[]>([])
   const [draft, setDraft] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
@@ -33,16 +35,8 @@ export default function MemorySettings() {
     load()
   }
 
-  return (
-    <div>
-      <p className="text-sm text-[var(--color-on-surface-muted)] mb-4 leading-relaxed">
-        Short facts your companion keeps in mind when talking with you. You add them, you change them, you delete them. This list lives on this device and goes to the AI with your messages, so it can use them.
-      </p>
-
-      {memories.length > 0 && (
-        <ul className="space-y-2 mb-4">
-          {memories.map((m) => (
-            <li key={m.id} className="flex items-start gap-2 p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
+  const row = (m: StoredMemory) => (
+            <li key={m.id} className="flex items-start max-md:items-center gap-2 max-md:gap-0 p-3 max-md:py-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
               {editing === m.id ? (
                 <>
                   <input
@@ -57,7 +51,7 @@ export default function MemorySettings() {
                 </>
               ) : (
                 <>
-                  <span className={`flex-1 text-sm leading-snug pt-1 ${m.enabled ? 'text-[var(--color-on-surface)]' : 'text-[var(--color-on-surface-muted)] line-through'}`}>
+                  <span className={`flex-1 text-sm leading-snug pt-1 max-md:pt-0 max-md:line-clamp-2 ${m.enabled ? 'text-[var(--color-on-surface)]' : 'text-[var(--color-on-surface-muted)] line-through'}`}>
                     {m.fact}
                   </span>
                   <button
@@ -84,11 +78,21 @@ export default function MemorySettings() {
                 </>
               )}
             </li>
-          ))}
-        </ul>
+  )
+
+  return (
+    <div className="max-md:h-full max-md:flex max-md:flex-col max-md:gap-2.5">
+      <p className="text-sm text-[var(--color-on-surface-muted)] mb-4 max-md:mb-0 max-md:text-[12.5px] max-md:!leading-snug leading-relaxed">
+        Short facts your companion keeps in mind when talking with you. You add them, you change them, you delete them. This list lives on this device and goes to the AI with your messages, so it can use them.
+      </p>
+
+      {memories.length > 0 && (
+        phone
+          ? <Pages label="Facts" items={memories} rowHeight={62} render={row} />
+          : <ul className="space-y-2 mb-4">{memories.map(row)}</ul>
       )}
 
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-2 mb-4 max-md:mb-0">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

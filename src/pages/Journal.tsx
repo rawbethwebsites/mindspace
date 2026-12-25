@@ -1,13 +1,20 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { BookOpen, Sparkles, Trash2, Loader2, Plus } from 'lucide-react'
 import { getJournalEntries, saveJournalEntry, deleteJournalEntry, addWin } from '../lib/db'
 import { getJournalReflection, AI_ENABLED } from '../lib/ai'
 import { showCrisisIfNeeded } from '../lib/crisis'
+import { Pages, usePhone } from '../components/OneScreen'
 import { useEffect } from 'react'
 
 type Entry = { id: string; title: string; body: string; reflection?: string; createdAt: number; updatedAt: number }
 
+type StoredJournal = Awaited<ReturnType<typeof getJournalEntries>>[number]
+function EntryList({ phone, items, render }: { phone: boolean; items: StoredJournal[]; render: (entry: StoredJournal) => ReactNode }) {
+  return phone ? <Pages label="Entries" items={items} rowHeight={104} render={render} /> : <div className="space-y-4">{items.map(render)}</div>
+}
+
 export default function Journal() {
+  const phone = usePhone()
   const [entries, setEntries] = useState<Entry[]>([])
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState('')
@@ -89,7 +96,7 @@ export default function Journal() {
 
   if (editing) {
     return (
-      <div className="app-page">
+      <div className="app-page fit">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <h1 className="page-title text-2xl">{editId ? 'Edit Entry' : 'New Entry'}</h1>
@@ -108,7 +115,7 @@ export default function Journal() {
             onChange={(e) => setBody(e.target.value)}
             placeholder="Write freely... this is your space."
             rows={12}
-            className="w-full px-4 py-3 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] text-sm text-[var(--color-on-surface)] placeholder:text-[var(--color-on-surface-subtle)] focus:outline-none focus:border-[var(--color-primary)] transition-colors resize-none mb-4 leading-relaxed"
+            className="grow w-full px-4 py-3 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] text-sm text-[var(--color-on-surface)] placeholder:text-[var(--color-on-surface-subtle)] focus:outline-none focus:border-[var(--color-primary)] transition-colors resize-none mb-4 leading-relaxed"
           />
 
           {reflection && (
@@ -146,7 +153,7 @@ export default function Journal() {
   }
 
   return (
-    <div className="app-page glow-bg">
+    <div className="app-page fit glow-bg">
       <div className="max-w-3xl mx-auto">
         <header className="flex items-start justify-between gap-4 mb-8">
           <div>
@@ -177,15 +184,14 @@ export default function Journal() {
             </button>
           </div>
         ) : (
-          <div className="space-y-4">
-            {entries.map(entry => (
+          <EntryList phone={phone} items={entries} render={entry => (
               <div
                 key={entry.id}
                 onClick={() => editEntry(entry)}
-                className="card card-hover p-5 cursor-pointer group"
+                className="card card-hover p-5 max-md:!py-2 cursor-pointer group"
               >
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="font-semibold text-[var(--color-on-surface)]">{entry.title}</h3>
+                <div className="flex items-start justify-between mb-2 max-md:mb-0 max-md:items-center">
+                  <h3 className="max-md:truncate font-semibold text-[var(--color-on-surface)]">{entry.title}</h3>
                   <div className="flex items-center gap-1">
                     <button
                       onClick={(e) => { e.stopPropagation(); handleAddToWins(entry) }}
@@ -204,19 +210,18 @@ export default function Journal() {
                     </button>
                   </div>
                 </div>
-                <p className="text-sm text-[var(--color-on-surface-muted)] line-clamp-2 mb-3">{entry.body}</p>
+                <p className="text-sm text-[var(--color-on-surface-muted)] line-clamp-1 md:line-clamp-2 mb-3 max-md:mb-0">{entry.body}</p>
                 {entry.reflection && (
-                  <div className="flex items-start gap-2 text-xs text-[var(--color-primary)] italic">
+                  <div className="wide-only flex items-start gap-2 text-xs text-[var(--color-primary)] italic">
                     <Sparkles size={12} className="mt-0.5 shrink-0" />
                     <span className="line-clamp-2">{entry.reflection}</span>
                   </div>
                 )}
-                <p className="text-xs text-[var(--color-on-surface-subtle)] mt-2">
+                <p className="text-xs text-[var(--color-on-surface-subtle)] mt-2 max-md:mt-0.5">
                   {new Date(entry.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
-            ))}
-          </div>
+          )} />
         )}
       </div>
     </div>

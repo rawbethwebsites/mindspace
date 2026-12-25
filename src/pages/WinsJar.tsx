@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2, Sparkles } from 'lucide-react'
 import { getWins, addWin, deleteWin, getMoods, type StoredWin } from '../lib/db'
+import { PartHeader, PartRow, Pages, usePart } from '../components/OneScreen'
 
 // Wins jar: one-tap capture of small wins, and a gentle "pour" view when today
 // is Low or Struggling — offered via a link on the Mood page.
@@ -30,6 +31,24 @@ export default function WinsJar() {
 
   // How full the jar looks. Soft cap so the jar never looks literally stuffed.
   const fillPct = useMemo(() => Math.min(wins.length * 9, 92), [wins.length])
+
+  const { phone, part, open, close } = usePart()
+  const row = (w: StoredWin) => (
+    <li key={w.id} className="card p-4 max-md:!py-1.5 flex items-start max-md:items-center gap-3">
+      <span className="icon-tile w-9 h-9 shrink-0"><Sparkles size={15} aria-hidden="true" /></span>
+      <span className="flex-1 text-sm text-[var(--color-on-surface)] leading-snug pt-1.5 max-md:pt-0 max-md:line-clamp-2">{w.text}</span>
+      <button
+        onClick={() => deleteWin(w.id).then(load)}
+        aria-label="Delete this win"
+        className="press min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[var(--color-on-surface-muted)] hover:text-[var(--color-error)]"
+      >
+        <Trash2 size={15} aria-hidden="true" />
+      </button>
+    </li>
+  )
+  if (part === 'list') return (
+    <div className="app-page fit"><div><PartHeader title={`In the jar (${wins.length})`} onBack={close} /><Pages label="Wins" items={wins} rowHeight={60} render={row} /></div></div>
+  )
 
   return (
     <div className="app-page">
@@ -79,23 +98,12 @@ export default function WinsJar() {
 
             <JarVisual fillPct={fillPct} count={wins.length} />
 
-            {wins.length > 0 && (
+            {phone && wins.length > 0 && <PartRow title={`See what is in the jar (${wins.length})`} onClick={() => open('list')} />}
+            {!phone && wins.length > 0 && (
               <section aria-label="Your wins" className="mt-6">
                 <h2 className="panel-label mb-3">In the jar ({wins.length})</h2>
                 <ul className="space-y-2">
-                  {wins.map((w) => (
-                    <li key={w.id} className="card p-4 flex items-start gap-3">
-                      <span className="icon-tile w-9 h-9 shrink-0"><Sparkles size={15} aria-hidden="true" /></span>
-                      <span className="flex-1 text-sm text-[var(--color-on-surface)] leading-snug pt-1.5">{w.text}</span>
-                      <button
-                        onClick={() => deleteWin(w.id).then(load)}
-                        aria-label="Delete this win"
-                        className="press min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[var(--color-on-surface-muted)] hover:text-[var(--color-error)]"
-                      >
-                        <Trash2 size={15} aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
+                  {wins.map(row)}
                 </ul>
               </section>
             )}
@@ -108,10 +116,10 @@ export default function WinsJar() {
 
 function JarVisual({ fillPct, count }: { fillPct: number; count: number }) {
   return (
-    <div aria-hidden="true" className="flex flex-col items-center my-6">
+    <div aria-hidden="true" className="flex flex-col items-center my-6 max-md:my-3">
       <div
         className="relative"
-        style={{ width: 150, height: 200 }}
+        style={{ width: 'min(150px, 21dvh)', height: 'min(200px, 28dvh)' }}
       >
         <div
           className="absolute inset-0 rounded-[28px] border-2 border-[var(--border)] overflow-hidden"

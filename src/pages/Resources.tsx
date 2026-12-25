@@ -1,13 +1,15 @@
-import type { ElementType } from 'react'
+import { useState, type ElementType } from 'react'
 import {
   Phone, MessageSquare, Globe, Heart, Search, BookOpen,
   AlertTriangle, Clock, Shield, ArrowUpRight, Check,
   Brain, Sparkles, Users, Stethoscope, Video, Eye, Trash2,
 } from 'lucide-react'
 import { crisisResources } from '../lib/crisis'
+import { PartHeader, Pages, usePart } from '../components/OneScreen'
 import { clearAllData } from '../lib/db'
 
-async function deleteEverything() {
+// Also on the phone's Settings page.
+export async function deleteEverything() {
   if (!window.confirm('Delete all your moods, journal entries and history from this device? This cannot be undone.')) return
   await clearAllData()
   localStorage.clear()
@@ -192,13 +194,86 @@ function TherapistCard({ s }: { s: typeof therapistDirectories[0] }) {
 // ─────────────────────────────────────────────
 // Page
 // ─────────────────────────────────────────────
+// Phones: the lines for this person's country first, picked from the phone's own clock setting.
+const regions = [...new Set(crisisResources.flatMap((r) => r.regions))].filter((r) => r !== 'Global')
+function guessRegion() {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (zone === 'Africa/Lagos') return 'Nigeria'
+  if (zone === 'Europe/London') return 'UK'
+  if (zone === 'Europe/Dublin') return 'Ireland'
+  if (/America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)/.test(zone)) return 'Canada'
+  if (/America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Anchorage)/.test(zone)) return 'US'
+  return 'Global'
+}
+
+function CrisisRow({ r }: { r: typeof crisisResources[0] }) {
+  const sms = r.text ? getSmsHref(r.text) : null
+  const action = 'press min-h-[40px] px-3 flex items-center gap-1.5 text-[13px] font-semibold rounded-full'
+  return (
+    <div className="glass px-3.5 py-2.5 flex flex-col justify-between">
+      <p className="text-[14px] font-semibold text-[var(--text)] truncate">{r.name}</p>
+      <div className="flex gap-2">
+        {r.phone && <a href={`tel:${r.phone.replace(/[^0-9+]/g, '')}`} className={`btn-sunset ${action}`} aria-label={`Call ${r.name} at ${r.phone}`}><Phone size={13} aria-hidden="true" />{r.phone}</a>}
+        {sms && <a href={sms} className={`btn-ghost ${action}`} aria-label={`${r.text} to reach ${r.name}`}><MessageSquare size={13} aria-hidden="true" />{r.phone ? 'Text' : r.text}</a>}
+        {(!r.phone || !sms) && <a href={r.url} target="_blank" rel="noreferrer" className={`btn-ghost ${action}`} aria-label={`Visit ${r.name} website`}><Globe size={13} aria-hidden="true" />Website</a>}
+      </div>
+    </div>
+  )
+}
+
+function PhoneResources({ sorted, part, open, close }: { sorted: typeof crisisResources } & Omit<ReturnType<typeof usePart>, 'phone'>) {
+  const [region, setRegion] = useState(guessRegion)
+  if (part === 'signs') return (
+    <div className="app-page"><div>
+      <PartHeader title="When to get help" onBack={close} />
+      <ul className="card p-5 space-y-3">{professionalHelpSigns.map((s) => <li key={s} className="flex gap-2.5 text-[13.5px] leading-snug text-[var(--text)]"><Check size={15} className="mt-0.5 shrink-0 text-[var(--accent-2)]" aria-hidden="true" />{s}</li>)}</ul>
+      <p className="mt-3 text-[13px] text-center text-[var(--text-muted)]">Asking for help is a sign of strength, not weakness.</p>
+    </div></div>
+  )
+  if (part === 'therapy') return (
+    <div className="app-page"><div>
+      <PartHeader title="Types of therapy" onBack={close} />
+      <ul className="space-y-1.5">{therapyTypes.map((t) => <li key={t.name} className="card px-3.5 py-1.5"><b className="block text-[13.5px] leading-snug font-semibold text-[var(--text)]">{t.name}</b><span className="block text-[12px] leading-snug text-[var(--text-muted)]">{t.desc}</span></li>)}</ul>
+    </div></div>
+  )
+  if (part === 'find') return (
+    <div className="app-page"><div>
+      <PartHeader title="Find a therapist" onBack={close} />
+      <ul className="space-y-2">{therapistDirectories.map((s) => <li key={s.name}><a href={s.url} target="_blank" rel="noreferrer" className="card press part-row"><span className="icon-tile w-9 h-9 shrink-0"><s.icon size={16} aria-hidden="true" /></span><span className="min-w-0 flex-1"><b>{s.name}</b><small>{s.desc}</small></span><ArrowUpRight size={16} aria-hidden="true" /></a></li>)}</ul>
+      <p className="mt-3 text-[12px] text-[var(--text-muted)]">Mindspace is not a replacement for professional therapy or medical care.</p>
+    </div></div>
+  )
+  return (
+    <div className="app-page fit"><div>
+      <h1 className="page-title">Get help now</h1>
+      <div role="group" aria-label="Emergency numbers">
+        <p className="mb-1.5 text-[13px] font-semibold text-[var(--color-error)]">In danger? Call your emergency number.</p>
+        <div className="three-up">{[['112', 'Nigeria, Europe'], ['999', 'UK'], ['911', 'US, Canada']].map(([num, where]) => <a key={num} href={`tel:${num}`} className="card press !flex-col" style={{ borderColor: 'rgba(240,80,92,.45)' }} aria-label={`Call emergency services in ${where} at ${num}`}><span className="text-[17px] leading-none text-[var(--color-error)]">{num}</span><span className="mt-1 text-[11px] font-normal text-[var(--text-muted)]">{where}</span></a>)}</div>
+      </div>
+      <label className="flex items-center justify-between gap-3 text-[14px] font-semibold text-[var(--text)]">Crisis lines
+        <select value={region} onChange={(e) => setRegion(e.target.value)} className="h-[40px] px-3 rounded-full border border-[var(--border)] bg-[var(--color-surface)] text-[16px] font-medium text-[var(--text)]">
+          {regions.map((r) => <option key={r}>{r}</option>)}<option value="Global">Other countries</option>
+        </select>
+      </label>
+      <Pages key={region} label="Crisis lines" items={[...sorted.filter((r) => r.regions.includes(region) && region !== 'Global'), ...sorted.filter((r) => r.regions.includes('Global'))]} rowHeight={84} render={(r) => <CrisisRow key={r.name} r={r} />} />
+      <div className="three-up">
+        <button className="card press" onClick={() => open('signs')}>When to get help</button>
+        <button className="card press" onClick={() => open('therapy')}>Types of therapy</button>
+        <button className="card press" onClick={() => open('find')}>Find a therapist</button>
+      </div>
+    </div></div>
+  )
+}
+
 export default function Resources() {
+  const { phone, ...parts } = usePart()
   // Sort: 24/7 crisis first, then others
   const sortedCrisis = [...crisisResources].sort((a, b) => {
     const aPriority = a.description.includes('24/7') ? 0 : 1
     const bPriority = b.description.includes('24/7') ? 0 : 1
     return aPriority - bPriority
   })
+  if (phone) return <PhoneResources sorted={sortedCrisis} {...parts} />
 
   return (
     <div className="app-page glow-bg">

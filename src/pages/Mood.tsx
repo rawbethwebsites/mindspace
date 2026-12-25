@@ -4,6 +4,7 @@ import { TrendingUp, Frown, Meh, Smile, Laugh, Loader2, Check, Sparkles } from '
 import { getMoods, saveMood, getTodayMood, localDay, getWins } from '../lib/db'
 import { showCrisisIfNeeded } from '../lib/crisis'
 import { MOOD_TAGS } from '../features/b-tags'
+import { PartHeader, PartRow, Pages, usePart } from '../components/OneScreen'
 
 const moodIcons = [Frown, Frown, Meh, Smile, Laugh]
 const moodLabels = ['Struggling', 'Low', 'Okay', 'Good', 'Great']
@@ -66,10 +67,26 @@ export default function Mood() {
     return s
   })()
 
+  const { phone, part, open, close } = usePart()
+  if (part === 'tags') return (
+    <div className="app-page"><div>
+      <PartHeader title="What was today like?" onBack={close} />
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Day tags">
+        {MOOD_TAGS.map((t) => (
+          <button key={t.id} type="button" onClick={() => toggleTag(t.id)} aria-pressed={tags.includes(t.id)}
+            className={`press min-h-[48px] rounded-full border text-[14px] ${tags.includes(t.id) ? 'bg-[var(--color-primary)]/15 border-[var(--color-primary)]/50 text-[var(--color-on-surface)] font-medium' : 'border-[var(--color-border)] text-[var(--color-on-surface-muted)]'}`}>{t.label}</button>
+        ))}
+      </div>
+      <button onClick={close} className="btn-sunset w-full mt-4 min-h-[48px]">Done</button>
+      <p className="mt-2 text-center text-[12px] text-[var(--text-muted)]">Tags are kept when you save your check-in.</p>
+    </div></div>
+  )
+
   return (
-    <div className="app-page glow-bg">
+    <div className={`app-page glow-bg ${part === 'history' ? 'fit' : ''}`}>
       <div className="max-w-3xl mx-auto">
-        <header className="mb-8">
+        {part === 'history' && <PartHeader title="Mood history" onBack={close} />}
+        {part === null && <><header className="mb-8">
           <p className="page-kicker mb-2">Daily check-in</p>
           <h1 className="page-title mb-2">How are you feeling?</h1>
           <p className="page-subtitle">Take a moment to name what is here. No judgment, just honesty.</p>
@@ -77,14 +94,14 @@ export default function Mood() {
 
         {/* Mood picker */}
         <div className="card p-6 mb-6">
-          <div className="flex justify-between gap-2 mb-6">
+          <div className="flex justify-between gap-2 mb-6 max-md:mb-2.5">
             {moodIcons.map((Icon, i) => (
               <button
                 key={i}
                 onClick={() => setSelected(i)}
                 aria-label={`Mood: ${moodLabels[i]}`}
                 aria-pressed={selected === i}
-                  className={`flex-1 flex flex-col items-center gap-2 py-4 rounded-lg transition-all min-h-[44px] ${
+                  className={`flex-1 flex flex-col items-center gap-2 max-md:gap-1 py-4 max-md:py-2 rounded-lg transition-all min-h-[44px] ${
                   selected === i
                     ? 'bg-[var(--color-primary)]/15 scale-105'
                     : 'hover:bg-[var(--color-surface-hover)]'
@@ -108,12 +125,12 @@ export default function Mood() {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Write a note about how you're feeling..."
-            rows={3}
-            className="w-full px-4 py-3 rounded-lg bg-[var(--color-background)] border border-[var(--color-border)] text-sm text-[var(--color-on-surface)] placeholder:text-[var(--color-on-surface-subtle)] focus:outline-none focus:border-[var(--color-primary)] transition-colors resize-none mb-4"
+            rows={phone ? 2 : 3}
+            className="w-full px-4 py-3 rounded-lg bg-[var(--color-background)] border border-[var(--color-border)] text-sm text-[var(--color-on-surface)] placeholder:text-[var(--color-on-surface-subtle)] focus:outline-none focus:border-[var(--color-primary)] transition-colors resize-none mb-4 max-md:mb-2.5"
           />
 
           {/* Day tags (Batch B "Your patterns") — optional context for the day */}
-          <div className="mb-4">
+          <div className="mb-4 wide-only">
             <p className="text-sm font-medium text-[var(--color-on-surface-muted)] mb-2">What was today like? (optional)</p>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Day tags">
               {MOOD_TAGS.map((t) => (
@@ -148,8 +165,13 @@ export default function Mood() {
           </button>
         </div>
 
+        <div className="phone-only"><div className="two-up mb-2.5">
+          <PartRow title={tags.length ? `${tags.length} day ${tags.length > 1 ? 'tags' : 'tag'}` : 'Day tags'} note="Tag your day" onClick={() => open('tags')} />
+          <PartRow title={streak > 1 ? `${streak} days in a row` : 'Mood history'} note="Past check-ins" onClick={() => open('history')} />
+        </div></div>
+
         {/* Streak */}
-        <div className="flex items-center gap-3 mb-6 p-4 card">
+        <div className="wide-only flex items-center gap-3 mb-6 p-4 card">
           <div className="icon-tile w-10 h-10">
             <TrendingUp size={20} className="text-[var(--color-primary)]" aria-hidden="true" />
           </div>
@@ -161,7 +183,7 @@ export default function Mood() {
         {todaySet && selected !== null && selected <= 1 && hasWins && (
           <Link
             to="/wins-jar"
-            className="press flex items-center gap-3 mb-6 p-4 card text-left"
+            className="press flex items-center gap-3 mb-6 p-4 max-md:mb-0 max-md:!py-1.5 card text-left"
           >
             <div className="icon-tile w-10 h-10">
               <Sparkles size={18} className="text-[var(--color-primary)]" aria-hidden="true" />
@@ -173,14 +195,16 @@ export default function Mood() {
           </Link>
         )}
 
+        </>}
         {/* History */}
-        {moods.length > 0 && (
-          <div className="card p-6">
-            <h2 className="panel-label mb-4">Mood History</h2>
+        {part === 'history' && moods.length === 0 && <p className="card p-5 text-sm text-[var(--text-muted)]">Your check-ins will show here.</p>}
+        {moods.length > 0 && (!phone || part === 'history') && (
+          <div className={phone ? 'grow flex flex-col' : 'card p-6'}>
+            <h2 className="wide-only panel-label mb-4">Mood History</h2>
 
             {/* Chart */}
             <div
-              className="flex items-end justify-between gap-1.5 h-36 mb-6"
+              className="flex items-end justify-between gap-1.5 h-24 md:h-36 mb-6"
               role="img"
               aria-label={`Mood chart for last ${Math.min(moods.length, 14)} days: ${moods.slice(-14).map(m => `${moodLabels[m.mood]} on ${m.date}`).join(', ')}`}
             >
@@ -203,7 +227,10 @@ export default function Mood() {
             </div>
 
             {/* List */}
-            <div className="space-y-2 max-h-64 overflow-y-auto">
+            {phone ? <Pages label="Check-ins" rowHeight={52} items={[...moods].reverse()} render={(m) => {
+              const MoodIcon = moodIcons[m.mood]
+              return <div key={m.date} className="card px-3 flex items-center gap-3"><MoodIcon size={22} style={{ color: moodColors[m.mood] }} aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-[var(--color-on-surface)]">{moodLabels[m.mood]}</span>{m.note && <span className="block truncate text-xs text-[var(--color-on-surface-muted)]">{m.note}</span>}</span><span className="text-xs text-[var(--color-on-surface-muted)]">{prettyDate(m.date)}</span></div>
+            }} /> : <div className="space-y-2 max-h-64 overflow-y-auto">
               {[...moods].reverse().map((m, i) => {
                 const MoodIcon = moodIcons[m.mood]
                 return (
@@ -217,7 +244,7 @@ export default function Mood() {
                   </div>
                 )
               })}
-            </div>
+            </div>}
           </div>
         )}
       </div>

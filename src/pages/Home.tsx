@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import LookHero from '../components/LookHero'
 import { loadLook, type LookId } from '../lib/theme'
 import { AI_ENABLED } from '../lib/ai'
 import { Link } from 'react-router-dom'
-import { MessageCircle, BookOpen, Heart, Sparkles, Wind, Brain, ArrowRight, Palette } from 'lucide-react'
+import { MessageCircle, BookOpen, Heart, Sparkles, Wind, Brain, ArrowRight, Palette, LayoutGrid } from 'lucide-react'
 import { getMoods, getTodayMood, localDay } from '../lib/db'
 
 const moodLabels = ['Struggling', 'Low', 'Okay', 'Good', 'Great']
 const moodColors = ['#f0505c', '#f88820', '#f8b830', '#f8a030', '#6ab070']
+
+function PartLink({ to, icon, label }: { to: string; icon: ReactNode; label: string }) {
+  return <Link to={to} className="card press part-row !min-h-[46px]">{icon}<span className="flex-1"><b>{label}</b></span></Link>
+}
 
 export default function Home() {
   const [todayMood, setTodayMood] = useState<number | null>(null)
@@ -55,7 +59,7 @@ export default function Home() {
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 
   return (
-    <div className="app-page">
+    <div className="app-page fit home-page">
       <div className="max-w-6xl mx-auto">
         <div className="md:hidden flex items-center gap-3 mb-5">
           <img src="/mindspace-icon.png" alt="" aria-hidden="true" className="w-10 h-10 rounded-xl shadow-sm" />
@@ -70,7 +74,13 @@ export default function Home() {
 
         <LookHero look={look} data={{ greeting, todayMood, streak, moods: allMoods, exerciseName: todayExercise.name }} />
 
-        <div className="mb-5 flex items-end justify-between gap-4">
+        {/* Phones: the hero already has write, breathe and talk */}
+        <div className="phone-only two-up">
+          <PartLink to="/tools" icon={<LayoutGrid size={16} aria-hidden="true" />} label="All tools" />
+          <PartLink to="/mood?part=history" icon={<Heart size={16} aria-hidden="true" />} label="Mood history" />
+        </div>
+
+        <div className="wide-only mb-5 flex items-end justify-between gap-4">
           <div>
             <p className="page-kicker mb-1.5">Your space</p>
             <h2 className="text-2xl font-bold text-[var(--text)]">What do you need today?</h2>
@@ -78,7 +88,7 @@ export default function Home() {
           <Link to="/tools" className="press shrink-0 text-sm font-semibold text-[var(--color-primary)] min-h-[44px] flex items-center gap-1">All tools <ArrowRight size={15} aria-hidden="true" /></Link>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-4 mb-8">
+        <div className="wide-only grid md:grid-cols-3 gap-4 mb-8">
           {AI_ENABLED && <Link to="/chat" className="card card-hover p-5 group">
             <div className="icon-tile w-11 h-11 mb-5"><MessageCircle size={21} aria-hidden="true" /></div>
             <h3 className="font-semibold text-lg text-[var(--text)]">Talk it through</h3>
@@ -102,7 +112,7 @@ export default function Home() {
         </div>
 
         {/* Mood trend + Exercise suggestion */}
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="wide-only grid md:grid-cols-2 gap-4">
           {recentMoods.length > 0 && (
             <div className="card p-5">
               <div className="flex items-center justify-between mb-4">
