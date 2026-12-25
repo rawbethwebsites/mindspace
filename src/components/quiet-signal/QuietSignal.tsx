@@ -58,28 +58,29 @@ export default function QuietSignal() {
           </p>
         </header>
 
-        <div className="card p-4 mb-4 flex items-start gap-3" role="note">
+        <div className="card p-4 max-md:!p-3 mb-4 flex items-start gap-3" role="note">
           <LockIcon />
-          <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+          <p className="text-sm max-md:text-[12.5px] max-md:!leading-snug text-[var(--text-muted)] leading-relaxed">
             Names and numbers stay on this phone only. Sharing uses your own messaging app — you always
             press send yourself, and nothing is ever sent automatically.
           </p>
         </div>
 
         {/* People list */}
-        <div className="space-y-3 mb-4">
+        <div className={`space-y-3 max-md:space-y-2 mb-4 max-md:mb-2.5 ${adding ? 'max-md:hidden' : ''}`}>
           {people.map((p) => (
-            <div key={p.id} className="card p-4 flex flex-wrap items-center gap-3">
-              <span className="icon-tile w-11 h-11 shrink-0"><Users size={20} aria-hidden="true" /></span>
-              <div className="min-w-0 flex-1 basis-[60%] md:basis-0">
+            <div key={p.id} className="card p-4 max-md:!p-2.5 flex flex-wrap max-md:flex-nowrap items-center gap-3 max-md:gap-2">
+              <span className="icon-tile w-11 h-11 shrink-0 max-md:!hidden"><Users size={20} aria-hidden="true" /></span>
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold text-[var(--text)] truncate">{p.name}</p>
                 <p className="text-sm text-[var(--text-muted)]">{p.phone}</p>
               </div>
               <button
                 onClick={() => { setPickFor(p); setSentNote('') }}
-                className="btn-sunset press flex-1 md:flex-none px-4 py-2 text-sm min-h-[44px]"
+                className="btn-sunset press flex-none px-4 max-md:px-3 py-2 text-sm max-md:text-[13px] min-h-[44px]"
+                aria-label={`Send my weather to ${p.name}`}
               >
-                Send my weather
+                Send<span className="max-md:hidden"> my weather</span>
               </button>
               <button
                 onClick={() => remove(p.id)}

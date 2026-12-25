@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Wind, Brain, Eye, Hand, Ear, Coffee, Check, X } from 'lucide-react'
 import HeartCheck from '../components/heart-rate/HeartCheck'
 import { logActivity } from '../lib/db'
+import { usePhone } from '../components/OneScreen'
 
 const bodyScanSteps = [
   'Find a comfortable position. Close your eyes if you like.',
@@ -39,15 +40,15 @@ export default function Exercises() {
           <p className="page-subtitle">Simple practices for calming the body, grounding attention, and making thoughts easier to hold.</p>
         </header>
 
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid md:grid-cols-2 gap-4 max-md:gap-2.5">
           {exercises.map(ex => (
             <button
               key={ex.id}
               onClick={() => setActive(ex.id)}
               aria-label={`Start ${ex.name} exercise`}
-              className="card card-hover p-6 text-left min-h-[44px]"
+              className="card card-hover p-6 max-md:!p-3 text-left min-h-[44px]"
             >
-              <div className="flex items-center gap-3 mb-3">
+              <div className="flex items-center gap-3 mb-3 max-md:mb-1.5">
                 <div className="icon-tile w-10 h-10" aria-hidden="true">
                   <ex.icon size={20} className="text-[var(--color-primary)]" />
                 </div>
@@ -112,7 +113,7 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
 
   if (showHeartCheck) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center pb-12 px-6">
+      <div className="relative min-h-screen max-md:!min-h-[100dvh] max-md:!pb-[76px] flex flex-col items-center justify-center pb-12 px-6">
         <BackButton onBack={onBack} />
         <HeartCheck />
       </div>
@@ -120,7 +121,7 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center pb-12 px-6">
+    <div className="relative min-h-screen max-md:!min-h-[100dvh] max-md:!pb-[76px] flex flex-col items-center justify-center pb-12 px-6">
       <BackButton onBack={() => { logSession(); onBack() }} />
       <h1 className="text-2xl font-bold text-[var(--color-on-surface)] mb-2">Box Breathing</h1>
       <p className="text-sm text-[var(--color-on-surface-muted)] mb-12">4 seconds inhale, hold, exhale, hold</p>
@@ -181,7 +182,7 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
 
   if (step >= steps.length) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6">
+      <div className="relative min-h-screen max-md:!min-h-[100dvh] max-md:!pb-[76px] flex flex-col items-center justify-center px-6">
         <BackButton onBack={onBack} />
         <div className="text-center">
           <div className="icon-tile w-16 h-16 mx-auto mb-4">
@@ -204,7 +205,7 @@ function GroundingExercise({ onBack }: { onBack: () => void }) {
   const s = steps[step]
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6">
+    <div className="relative min-h-screen max-md:!min-h-[100dvh] max-md:!pb-[76px] flex flex-col items-center justify-center px-6">
       <BackButton onBack={onBack} />
       <div className="text-center max-w-md">
         <div className="icon-tile w-16 h-16 mx-auto mb-4" aria-hidden="true">
@@ -240,6 +241,8 @@ function CBTExercise({ onBack }: { onBack: () => void }) {
   const [evidenceAgainst, setEvidenceAgainst] = useState('')
   const [balanced, setBalanced] = useState('')
   const [showResult, setShowResult] = useState(false)
+  const phone = usePhone()
+  const [step, setStep] = useState(0) // phones: one question per page
 
   const fields = [
     { label: '1. What happened? (Situation)', value: situation, set: setSituation, rows: 2, placeholder: 'Describe the situation...' },
@@ -251,14 +254,15 @@ function CBTExercise({ onBack }: { onBack: () => void }) {
   ]
 
   return (
-    <div className="min-h-screen pb-12 px-6 md:px-10 pt-8">
+    <div className="relative min-h-screen max-md:!min-h-[100dvh] pb-12 px-6 md:px-10 pt-8">
       <div className="max-w-2xl mx-auto">
         <BackButton onBack={onBack} />
-        <h1 className="text-2xl font-bold text-[var(--color-on-surface)] mb-2 mt-4">CBT Thought Record</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-on-surface)] mb-2 mt-4 max-md:mt-8">CBT Thought Record</h1>
         <p className="text-sm text-[var(--color-on-surface-muted)] mb-6">Identify and challenge unhelpful thoughts with evidence.</p>
 
-        <div className="space-y-4">
-          {fields.map((f, i) => (
+        {!(phone && showResult) && <div className="space-y-4">
+          {phone && <p className="text-xs text-[var(--color-on-surface-muted)]" aria-live="polite">Question {step + 1} of {fields.length}</p>}
+          {fields.map((f, i) => (phone && i !== step) ? null : (
             <div key={i} className="card p-5">
               <label htmlFor={`cbt-field-${i}`} className="text-sm font-semibold text-[var(--color-on-surface)] mb-2 block">{f.label}</label>
               {f.rows === 1 ? (
@@ -275,21 +279,20 @@ function CBTExercise({ onBack }: { onBack: () => void }) {
                   value={f.value}
                   onChange={(e) => f.set(e.target.value)}
                   placeholder={f.placeholder}
-                  rows={f.rows}
+                  rows={phone ? 5 : f.rows}
                   className="w-full px-3 py-2 rounded-lg bg-[var(--color-background)] border border-[var(--color-border)] text-sm text-[var(--color-on-surface)] placeholder:text-[var(--color-on-surface-subtle)] focus:outline-none focus:border-[var(--color-primary)] resize-none"
                 />
               )}
             </div>
           ))}
 
-          <button
-            onClick={() => setShowResult(true)}
-            aria-label="Complete CBT exercise"
-            className="btn-sunset w-full py-3 min-h-[44px]"
-          >
-            Complete Exercise
-          </button>
-        </div>
+          <div className="flex gap-3">
+            {phone && step > 0 && <button onClick={() => setStep(step - 1)} className="btn-ghost px-5 min-h-[48px]">Back</button>}
+            {phone && step < fields.length - 1
+              ? <button onClick={() => setStep(step + 1)} className="btn-sunset flex-1 min-h-[48px]">Next</button>
+              : <button onClick={() => setShowResult(true)} aria-label="Complete CBT exercise" className="btn-sunset flex-1 py-3 min-h-[44px]">Complete Exercise</button>}
+          </div>
+        </div>}
 
         {showResult && (
           <div className="mt-6 card p-5 fade-in relative overflow-hidden">
@@ -321,7 +324,7 @@ function BodyScanExercise({ onBack }: { onBack: () => void }) {
   }, [running, step])
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6">
+    <div className="relative min-h-screen max-md:!min-h-[100dvh] max-md:!pb-[76px] flex flex-col items-center justify-center px-6">
       <BackButton onBack={onBack} />
       <h1 className="text-2xl font-bold text-[var(--color-on-surface)] mb-2">Body Scan</h1>
       <p className="text-sm text-[var(--color-on-surface-muted)] mb-12">Progressive muscle relaxation — 5 minutes</p>

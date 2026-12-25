@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Activity, Tag } from 'lucide-react'
 import { getMoods } from '../../lib/db'
 import { MOOD_TAGS, computeFindings, tagLabel } from '../../features/b-tags'
+import { PartHeader, PartRow, Pages, usePart } from '../OneScreen'
 
 const MOOD_LABELS = ['Struggling', 'Low', 'Okay', 'Good', 'Great']
 const avgLabel = (avg: number) => MOOD_LABELS[Math.max(0, Math.min(4, Math.round(avg)))]
@@ -19,6 +20,26 @@ export default function Patterns() {
   const findings = computeFindings(moods)
   const taggedCount = moods.filter((m) => (m.tags ?? []).length > 0).length
   const tagCounts = MOOD_TAGS.map((t) => ({ ...t, n: moods.filter((m) => m.tags?.includes(t.id)).length })).filter((t) => t.n > 0)
+
+  const { phone, part, open, close } = usePart()
+  if (part === 'tags') return (
+    <div className="app-page"><div><PartHeader title="Your day tags" onBack={close} />
+      <div className="flex flex-wrap gap-2">{tagCounts.map((t) => <span key={t.id} className="pill pill-cream" style={{ textTransform: 'none' }}>{t.label} · {t.n}</span>)}</div>
+    </div></div>
+  )
+  if (phone && findings.length > 0 && moods.length >= MIN_CHECKINS) return (
+    <div className="app-page fit"><div>
+      <h1 className="page-title">What your days have in common</h1>
+      <Pages label="Patterns" items={findings} rowHeight={112} render={(f) => (
+        <div key={f.tag} className="card px-4 py-2.5 flex flex-col justify-center">
+          <h2 className="font-semibold text-[15px] text-[var(--text)] leading-snug">On {tagLabel(f.tag).toLowerCase()} days your mood is usually {f.direction}.</h2>
+          <p className="mt-1 text-[12.5px] text-[var(--text-muted)] leading-snug">{f.nWith} days averaged {avgLabel(f.avgWith).toLowerCase()}, your other {f.nWithout} averaged {avgLabel(f.avgWithout).toLowerCase()}.</p>
+        </div>
+      )} />
+      <PartRow title="Your day tags" onClick={() => open('tags')} />
+      <p className="text-[11.5px] text-center text-[var(--text-muted)]">Gentle hints from small numbers, not rules or medical advice.</p>
+    </div></div>
+  )
 
   return (
     <div className="app-page">

@@ -101,7 +101,7 @@ export default function RehearsalRoom() {
 
   if (mode === 'setup') {
     return (
-      <div className="app-page">
+      <div className="app-page rehearse">
         <div className="max-w-2xl mx-auto">
           <p className="page-kicker mb-2">Rehearsal room</p>
           <h1 className="page-title mb-2">Say it here first</h1>
@@ -110,14 +110,14 @@ export default function RehearsalRoom() {
           </p>
 
           <div className="card p-5 mb-4">
-            <h2 className="panel-label mb-3">Who?</h2>
-            <div className="grid grid-cols-2 gap-2">
+            <h2 className="panel-label mb-3 max-md:mb-2">Who?</h2>
+            <div className="grid grid-cols-2 max-md:grid-cols-3 gap-2">
               {roles.map((r) => (
                 <button
                   key={r.id}
                   onClick={() => setRole(r.id)}
                   aria-pressed={role === r.id}
-                  className={`press px-4 py-3 rounded-lg border text-sm font-medium min-h-[48px] ${
+                  className={`press px-4 max-md:px-1.5 py-3 max-md:py-1 max-md:text-[13px] max-md:leading-tight rounded-lg border text-sm font-medium min-h-[48px] max-md:min-h-[44px] ${
                     role === r.id
                       ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-on-surface)]'
                       : 'border-[var(--color-border)] text-[var(--color-on-surface-muted)] hover:border-[var(--border-bright)]'
@@ -130,7 +130,7 @@ export default function RehearsalRoom() {
           </div>
 
           <div className="card p-5 mb-4">
-            <label htmlFor="rehearse-context" className="panel-label mb-3 block">One line of context</label>
+            <label htmlFor="rehearse-context" className="panel-label mb-3 max-md:mb-2 block">One line of context</label>
             <input
               id="rehearse-context"
               value={context}
@@ -141,12 +141,12 @@ export default function RehearsalRoom() {
           </div>
 
           <div className="card p-5 mb-6">
-            <label htmlFor="rehearse-want" className="panel-label mb-3 block">What do you want to say?</label>
+            <label htmlFor="rehearse-want" className="panel-label mb-3 max-md:mb-2 block">What do you want to say?</label>
             <textarea
               id="rehearse-want"
               value={want}
               onChange={(e) => setWant(e.target.value)}
-              rows={4}
+              rows={2}
               placeholder="The thing that's hard to say out loud."
               className="w-full px-4 py-3 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] text-sm text-[var(--color-on-surface)] placeholder:text-[var(--color-on-surface-subtle)] focus:outline-none focus:border-[var(--color-primary)] transition-colors resize-none"
             />

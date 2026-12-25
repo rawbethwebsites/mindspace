@@ -100,7 +100,7 @@ export default function BurnIt() {
   }, [stage, text])
 
   return (
-    <div className="app-page">
+    <div className="app-page roomy">
       <div className="max-w-2xl mx-auto">
         <p className="page-kicker mb-2">Burn it</p>
         <h1 className="page-title mb-2">Say it, then let it go</h1>

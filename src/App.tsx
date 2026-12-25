@@ -1,4 +1,4 @@
-import { Outlet, NavLink, Link, useLocation, Navigate } from 'react-router-dom'
+import { Outlet, NavLink, useLocation, Navigate } from 'react-router-dom'
 import { Capacitor } from '@capacitor/core'
 import { Home, MessageCircle, BookOpen, Heart, Phone, AlertTriangle, LayoutGrid } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
@@ -10,11 +10,10 @@ import { AI_ENABLED } from './lib/ai'
 
 const navItems = [
   { to: '/', label: 'Home', icon: Home },
-  // On phones the chat lives on the floating button instead of the tab bar.
-  { to: '/chat', label: 'Chat', icon: MessageCircle, mobileHidden: true },
+  { to: '/chat', label: 'Chat', icon: MessageCircle },
   { to: '/journal', label: 'Journal', icon: BookOpen },
   { to: '/mood', label: 'Mood', icon: Heart },
-  // Exercises live at the top of Tools; the tab bar keeps five slots.
+  // Exercises live at the top of Tools.
   { to: '/tools', label: 'Tools', icon: LayoutGrid },
   { to: '/resources', label: 'Resources', icon: Phone },
 ].filter((item) => AI_ENABLED || item.to !== '/chat')
@@ -63,7 +62,7 @@ function LaunchVeil() {
 
 // Liquid tab indicator (after "Shape morphing through UI states", motionvideo.xyz): one pill
 // whose two edges ride different springs, so the leading edge stretches ahead of the trailing one.
-const mobileItems = navItems.filter((i) => !('mobileHidden' in i))
+const mobileItems = navItems
 
 function TabLiquid({ pathname }: { pathname: string }) {
   const n = mobileItems.length
@@ -147,7 +146,7 @@ export default function App() {
               end={item.to === '/'}
               aria-label={item.label}
               className={({ isActive }) =>
-                `${'mobileHidden' in item ? 'hidden md:flex' : 'flex'} relative z-10 min-w-0 flex-1 flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-1 md:px-3 py-1.5 md:py-2.5 rounded-xl text-[10px] md:text-sm transition-all min-h-[50px] md:min-h-[44px] md:w-full ${
+                `flex ${item.to === '/chat' ? 'tab-chat' : ''} relative z-10 min-w-0 flex-1 flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-1 md:px-3 py-1.5 md:py-2.5 rounded-xl text-[10px] md:text-sm transition-all min-h-[50px] md:min-h-[44px] md:w-full ${
                   isActive
                     ? 'tab-active md:bg-white/10 font-semibold md:shadow-[inset_3px_0_0_0_#f5c56a]'
                     : 'font-medium hover:bg-white/8'
@@ -170,13 +169,7 @@ export default function App() {
       </aside>
 
       <main id="main-content" className="flex-1 md:ml-64 min-h-screen">
-        {AI_ENABLED ? (
-          location.pathname !== '/chat' && (
-            <Link to="/chat" aria-label="Talk it through (chat)" className="chat-fab press md:hidden">
-              <MessageCircle size={24} aria-hidden="true" />
-            </Link>
-          )
-        ) : (
+        {!AI_ENABLED && (
           <button
             onClick={() => setShowCrisis(true)}
             aria-label="Get crisis help"
