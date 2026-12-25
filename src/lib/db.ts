@@ -243,8 +243,8 @@ export async function saveMemory(fact: string) {
   const db = await getDB()
   const id = `memory-${Date.now()}`
   await db.put('memories', { id, fact, createdAt: Date.now(), enabled: true })
-  return id
   window.dispatchEvent(new CustomEvent('memories-changed'))
+  return id
 }
 
 export async function getMemories(): Promise<StoredMemory[]> {

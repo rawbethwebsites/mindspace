@@ -36,7 +36,7 @@ export default function MemorySettings() {
   return (
     <div>
       <p className="text-sm text-[var(--color-on-surface-muted)] mb-4 leading-relaxed">
-        Short facts your companion keeps in mind when talking with you. You add them, you change them, you delete them. This list lives on this device.
+        Short facts your companion keeps in mind when talking with you. You add them, you change them, you delete them. This list lives on this device and goes to the AI with your messages, so it can use them.
       </p>
 
       {memories.length > 0 && (

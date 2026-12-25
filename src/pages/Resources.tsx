@@ -342,7 +342,7 @@ export default function Resources() {
         {/* ═══ Your data ═══ */}
         <section className="glass-2 p-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-            <span className="text-[var(--text)] font-medium">Your data:</span> everything you log stays on this device.
+            <span className="text-[var(--text)] font-medium">Your data:</span> what you log stays on this device, except what you send to the AI.
           </p>
           <button
             onClick={deleteEverything}
