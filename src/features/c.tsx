@@ -3,7 +3,6 @@ import { Users, HeartPulse, Calculator, LifeBuoy } from 'lucide-react'
 import QuietSignal from '../components/quiet-signal/QuietSignal'
 import QuietSignalBanner from '../components/quiet-signal/QuietSignalBanner'
 import HeartCheck from '../components/heart-rate/HeartCheck'
-import SafeModeGuard from '../components/safe-mode/SafeModeGuard'
 import SafeModeSettings from '../components/safe-mode/SafeModeSettings'
 import BridgeHelp from '../components/bridge-help/BridgeHelp'
 
@@ -30,7 +29,7 @@ export const bundleC: FeatureBundle = {
       id: 'safe-mode',
       route: '/safe-mode',
       title: 'Safe-at-home',
-      blurb: 'Calculator disguise with shake-to-wipe. Nothing leaves your phone.',
+      blurb: 'Calculator disguise with shake-to-wipe.',
       icon: Calculator,
       element: <div className="p-6 text-center text-[var(--color-on-surface-muted)]">
         Safe-at-home Mode is managed in Settings. Toggle it on there, then the app
@@ -53,6 +52,6 @@ export const bundleC: FeatureBundle = {
       element: <SafeModeSettings />,
     },
   ],
-  globals: [QuietSignalBanner, SafeModeGuard],
+  globals: [QuietSignalBanner],
   systemAddons: [],
 }

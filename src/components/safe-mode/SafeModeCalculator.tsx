@@ -79,7 +79,10 @@ export default function SafeModeCalculator({ onUnlock }: { onUnlock: () => void 
     else if (key === 'MR') { setDisplay(String(memory.current)); waitingForOperand.current = true }
   }
 
-  function compute(a: number, b: number, op: string): number {
+  // Rounded like a real calculator: 0.1 + 0.2 is 0.3, not 0.30000000000000004.
+  const compute = (a: number, b: number, op: string) => Number(rawCompute(a, b, op).toPrecision(12))
+
+  function rawCompute(a: number, b: number, op: string): number {
     switch (op) {
       case '+': return a + b
       case '−': return a - b
