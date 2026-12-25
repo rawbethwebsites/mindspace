@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { TrendingUp, Frown, Meh, Smile, Laugh, Loader2, Check, Sparkles } from 'lucide-react'
 import { getMoods, saveMood, getTodayMood, localDay, getWins } from '../lib/db'
+import { showCrisisIfNeeded } from '../lib/crisis'
 import { MOOD_TAGS } from '../features/b-tags'
 
 const moodIcons = [Frown, Frown, Meh, Smile, Laugh]
@@ -44,6 +45,7 @@ export default function Mood() {
 
   const handleSave = async () => {
     if (selected === null) return
+    showCrisisIfNeeded(note)
     // One shape, three states (after "Shape morphing through UI states"): button -> loader -> check -> button
     setSaveState('saving')
     await Promise.all([saveMood(selected, note.trim() || undefined, tags), new Promise((r) => setTimeout(r, 420))])

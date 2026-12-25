@@ -1,0 +1,10 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { detectCrisis } from '../src/lib/crisis.ts'
+
+for (const s of ["I want to kill myself", "I don't want to live", 'I don\u2019t want to live anymore', 'I wan die', 'I no wan live again',
+  "I'm thinking of ending my life", 'I feel like dying', 'thoughts of self-harm', 'Mo f\u1EB9\u0301 k\u00FA', 'Ach\u1ECDr\u1ECD m \u1ECBnw\u1EE5', 'Ina so in mutu'])
+  test(`opens help: ${s}`, () => assert.equal(detectCrisis(s), true))
+
+for (const s of ['The last time I saw my sister was great', 'I had a hard day at work', 'I want to diet', 'Mo f\u1EB9\u0301 k\u00FAr\u00F2', 'I am dying to see you'])
+  test(`stays quiet: ${s}`, () => assert.equal(detectCrisis(s), false))
