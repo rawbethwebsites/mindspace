@@ -148,10 +148,12 @@ export function estimateBpm(samples: PpgSample[], durationMs: number): PpgResult
   if (bestLag < 0 || bestR < 0.3) return { bpm: null, problem: 'too-noisy', wave }
 
   // Prefer the FIRST strong lag (half/double-period protection): shortest period
-  // whose correlation reaches 80% of the best is the true fundamental.
+  // whose correlation reaches 80% of the best is the true fundamental. It must be a
+  // peak of its own: the rising side of the best peak also passes 80% and reads too fast.
   let fundamentalLag = bestLag
   for (let lag = minLag; lag < bestLag; lag++) {
-    if ((rByLag.get(lag) ?? -1) >= 0.8 * bestR) { fundamentalLag = lag; break }
+    const r = rByLag.get(lag) ?? -1
+    if (r >= 0.8 * bestR && r > (rByLag.get(lag - 1) ?? r) && r >= (rByLag.get(lag + 1) ?? r)) { fundamentalLag = lag; break }
   }
   // Sub-frame precision: parabolic interpolation around the fundamental peak
   // (one frame step is ~6% of a 100bpm period; refine to ~1%).

@@ -104,10 +104,8 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
     return () => clearInterval(timer)
   }, [running])
 
-  const handleHeartCheckDone = (bpm: number | null) => {
-    void logActivity('breathing-complete', bpm !== null ? { cycles, bpm } : { cycles })
-    onBack()
-  }
+  // One full round counts as a session, whether they press Stop or go back.
+  const logSession = () => { if (cycles > 0) void logActivity('breathing-complete', { cycles }) }
 
   const phaseText = { inhale: 'Breathe in', hold1: 'Hold', exhale: 'Breathe out', hold2: 'Hold' }
   const scale = phase === 'inhale' ? 1.4 : phase === 'exhale' ? 0.8 : phase === 'hold1' ? 1.4 : 0.8
@@ -116,14 +114,14 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center pb-12 px-6">
         <BackButton onBack={onBack} />
-        <HeartCheck onDone={handleHeartCheckDone} />
+        <HeartCheck />
       </div>
     )
   }
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center pb-12 px-6">
-      <BackButton onBack={onBack} />
+      <BackButton onBack={() => { logSession(); onBack() }} />
       <h1 className="text-2xl font-bold text-[var(--color-on-surface)] mb-2">Box Breathing</h1>
       <p className="text-sm text-[var(--color-on-surface-muted)] mb-12">4 seconds inhale, hold, exhale, hold</p>
 
@@ -153,6 +151,7 @@ function BreathingExercise({ onBack }: { onBack: () => void }) {
           <p className="text-sm text-[var(--color-on-surface-muted)]" role="status">{cycles} cycles completed</p>
           <button
             onClick={() => {
+              logSession()
               setRunning(false)
               setPhase('inhale')
               setCount(4)

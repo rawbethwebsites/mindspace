@@ -13,7 +13,7 @@ const MEASURE_MS = 20000
 
 type Phase = 'intro' | 'measuring' | 'result' | 'error'
 
-export default function HeartCheck({ onDone }: { onDone?: (bpm: number | null) => void }) {
+export default function HeartCheck() {
   const [phase, setPhase] = useState<Phase>('intro')
   const [error, setError] = useState('')
   const [bpm, setBpm] = useState<number | null>(null)
@@ -112,12 +112,10 @@ export default function HeartCheck({ onDone }: { onDone?: (bpm: number | null) =
           : 'That reading looked too unsteady to estimate. Hold still and press lightly — a gentle touch works better than a hard press.',
       )
       setPhase('error')
-      onDone?.(null)
       return
     }
     setPhase('result')
     void logActivity('heart-check', { bpm: res.bpm })
-    onDone?.(res.bpm)
   }
 
   const retry = () => start()
@@ -148,6 +146,25 @@ export default function HeartCheck({ onDone }: { onDone?: (bpm: number | null) =
             Back
           </button>
         )}
+      </div>
+    )
+  }
+
+  // ─── Result ───
+  if (phase === 'result') {
+    return (
+      <div className="card p-6 text-center">
+        <span className="icon-tile w-14 h-14 mx-auto mb-4"><HeartPulse size={24} aria-hidden="true" /></span>
+        <h3 className="text-lg font-bold text-[var(--text)] mb-1.5">{bpm} bpm</h3>
+        <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto mb-4 leading-relaxed">
+          This is a fingertip camera estimate, not a medical measurement. Use it to notice how
+          your body responds after a breathing exercise — it often slows within a few minutes.
+        </p>
+        <div className="flex items-center justify-center gap-3 flex-wrap mb-4">
+          <button onClick={retry} className="btn-ghost press px-4 py-2.5 text-sm min-h-[44px]">
+            <RefreshCw size={16} aria-hidden="true" /> Check again
+          </button>
+        </div>
       </div>
     )
   }
@@ -185,23 +202,4 @@ export default function HeartCheck({ onDone }: { onDone?: (bpm: number | null) =
       </div>
     </div>
   )
-
-  // ─── Result ───
-  if (phase === 'result') {
-    return (
-      <div className="card p-6 text-center">
-        <span className="icon-tile w-14 h-14 mx-auto mb-4"><HeartPulse size={24} aria-hidden="true" /></span>
-        <h3 className="text-lg font-bold text-[var(--text)] mb-1.5">{bpm} bpm</h3>
-        <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto mb-4 leading-relaxed">
-          This is a fingertip camera estimate, not a medical measurement. Use it to notice how
-          your body responds after a breathing exercise — it often slows within a few minutes.
-        </p>
-        <div className="flex items-center justify-center gap-3 flex-wrap mb-4">
-          <button onClick={retry} className="btn-ghost press px-4 py-2.5 text-sm min-h-[44px]">
-            <RefreshCw size={16} aria-hidden="true" /> Check again
-          </button>
-        </div>
-      </div>
-    )
-  }
 }
