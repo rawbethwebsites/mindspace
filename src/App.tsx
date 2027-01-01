@@ -182,7 +182,7 @@ export default function App() {
       </main>
 
       <footer className="hidden md:block fixed bottom-0 left-64 right-0 bg-[rgba(244,241,235,0.9)] backdrop-blur-xl border-t border-[var(--color-border)] px-4 py-2 text-center text-[10px] text-[var(--color-on-surface-muted)] z-30">
-        Mindspace is not a replacement for professional therapy. If you're in crisis, call your local emergency number (112 in Nigeria, 999 in the UK, 988 in the US).
+        Mindspace is not a replacement for professional therapy. If you're in crisis, call your local emergency number (112 in Nigeria and South Africa, 999 in the UK, 988 in the US).
       </footer>
 
       {showCrisis && <CrisisAlert onClose={() => setShowCrisis(false)} />}

@@ -59,7 +59,7 @@ export default function CrisisAlert({ onClose }: { onClose: () => void }) {
 
         <div className="mt-4 p-4 bg-[var(--color-error)]/10 rounded-lg">
           <p className="text-sm text-[var(--color-error)]">
-            If you're in immediate danger, call your local emergency number (911 in the US, 999 in the UK, 112 in Europe).
+            If you're in immediate danger, call your local emergency number (112 in Nigeria, South Africa and Europe, 999 in the UK, 911 in the US).
           </p>
         </div>
 

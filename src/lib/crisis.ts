@@ -46,6 +46,15 @@ export const crisisResources = [
     description: 'Free, confidential crisis lines in Nigeria, many open 24/7, checked and kept up to date.',
   },
   {
+    // Number and 24-hour toll-free status read on sadag.org, 1 Jan 2027
+    name: 'SADAG Suicide Crisis Helpline',
+    phone: '0800 567 567',
+    text: '',
+    url: 'https://www.sadag.org',
+    regions: ['South Africa'],
+    description: 'Free 24/7 suicide crisis helpline in South Africa.',
+  },
+  {
     name: 'Samaritans',
     phone: '116 123',
     text: '',
