@@ -119,3 +119,20 @@ export const crisisResources = [
     description: 'Crisis intervention for LGBTQ+ youth (24/7).',
   },
 ]
+
+/** The person's country, read from the phone's own clock setting. */
+export function guessRegion(zone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
+  if (zone === 'Africa/Lagos') return 'Nigeria'
+  if (zone === 'Africa/Johannesburg') return 'South Africa'
+  if (zone === 'Europe/London') return 'UK'
+  if (zone === 'Europe/Dublin') return 'Ireland'
+  if (/America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)/.test(zone)) return 'Canada'
+  if (/America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Anchorage)/.test(zone)) return 'US'
+  return 'Global'
+}
+
+/** The same helplines, with the person's own country at the top. */
+export function resourcesFor(region: string) {
+  const mine = crisisResources.filter((r) => r.regions.includes(region))
+  return [...mine, ...crisisResources.filter((r) => !mine.includes(r))]
+}

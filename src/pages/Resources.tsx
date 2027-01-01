@@ -4,7 +4,7 @@ import {
   AlertTriangle, Clock, Shield, ArrowUpRight, Check,
   Brain, Sparkles, Users, Stethoscope, Video, Eye, Trash2,
 } from 'lucide-react'
-import { crisisResources } from '../lib/crisis'
+import { crisisResources, guessRegion } from '../lib/crisis'
 import { PartHeader, Pages, usePart } from '../components/OneScreen'
 import { clearAllData } from '../lib/db'
 
@@ -197,16 +197,6 @@ function TherapistCard({ s }: { s: typeof therapistDirectories[0] }) {
 // ─────────────────────────────────────────────
 // Phones: the lines for this person's country first, picked from the phone's own clock setting.
 const regions = [...new Set(crisisResources.flatMap((r) => r.regions))].filter((r) => r !== 'Global')
-function guessRegion() {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  if (zone === 'Africa/Lagos') return 'Nigeria'
-  if (zone === 'Africa/Johannesburg') return 'South Africa'
-  if (zone === 'Europe/London') return 'UK'
-  if (zone === 'Europe/Dublin') return 'Ireland'
-  if (/America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)/.test(zone)) return 'Canada'
-  if (/America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Anchorage)/.test(zone)) return 'US'
-  return 'Global'
-}
 
 function CrisisRow({ r }: { r: typeof crisisResources[0] }) {
   const sms = r.text ? getSmsHref(r.text) : null
