@@ -4,7 +4,7 @@ import {
   AlertTriangle, Clock, Shield, ArrowUpRight, Check,
   Brain, Sparkles, Users, Stethoscope, Video, Eye, Trash2,
 } from 'lucide-react'
-import { crisisResources } from '../lib/crisis'
+import { crisisResources, guessRegion } from '../lib/crisis'
 import { PartHeader, Pages, usePart } from '../components/OneScreen'
 import { clearAllData } from '../lib/db'
 
@@ -47,6 +47,7 @@ const therapistDirectories = [
 
 const emergencyNumbers = [
   { region: 'Nigeria', num: '112' },
+  { region: 'South Africa (mobile)', num: '112' },
   { region: 'US', num: '911' },
   { region: 'UK', num: '999' },
   { region: 'Europe', num: '112' },
@@ -196,15 +197,6 @@ function TherapistCard({ s }: { s: typeof therapistDirectories[0] }) {
 // ─────────────────────────────────────────────
 // Phones: the lines for this person's country first, picked from the phone's own clock setting.
 const regions = [...new Set(crisisResources.flatMap((r) => r.regions))].filter((r) => r !== 'Global')
-function guessRegion() {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  if (zone === 'Africa/Lagos') return 'Nigeria'
-  if (zone === 'Europe/London') return 'UK'
-  if (zone === 'Europe/Dublin') return 'Ireland'
-  if (/America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)/.test(zone)) return 'Canada'
-  if (/America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Anchorage)/.test(zone)) return 'US'
-  return 'Global'
-}
 
 function CrisisRow({ r }: { r: typeof crisisResources[0] }) {
   const sms = r.text ? getSmsHref(r.text) : null
@@ -248,7 +240,7 @@ function PhoneResources({ sorted, part, open, close }: { sorted: typeof crisisRe
       <h1 className="page-title">Get help now</h1>
       <div role="group" aria-label="Emergency numbers">
         <p className="mb-1.5 text-[13px] font-semibold text-[var(--color-error)]">In danger? Call your emergency number.</p>
-        <div className="three-up">{[['112', 'Nigeria, Europe'], ['999', 'UK'], ['911', 'US, Canada']].map(([num, where]) => <a key={num} href={`tel:${num}`} className="card press !flex-col" style={{ borderColor: 'rgba(240,80,92,.45)' }} aria-label={`Call emergency services in ${where} at ${num}`}><span className="text-[17px] leading-none text-[var(--color-error)]">{num}</span><span className="mt-1 text-[11px] font-normal text-[var(--text-muted)]">{where}</span></a>)}</div>
+        <div className="three-up">{[['112', 'Nigeria, South Africa, Europe'], ['999', 'UK'], ['911', 'US, Canada']].map(([num, where]) => <a key={num} href={`tel:${num}`} className="card press !flex-col" style={{ borderColor: 'rgba(240,80,92,.45)' }} aria-label={`Call emergency services in ${where} at ${num}`}><span className="text-[17px] leading-none text-[var(--color-error)]">{num}</span><span className="mt-1 text-[11px] font-normal text-[var(--text-muted)]">{where}</span></a>)}</div>
       </div>
       <label className="flex items-center justify-between gap-3 text-[14px] font-semibold text-[var(--text)]">Crisis lines
         <select value={region} onChange={(e) => setRegion(e.target.value)} className="h-[40px] px-3 rounded-full border border-[var(--border)] bg-[var(--color-surface)] text-[16px] font-medium text-[var(--text)]">
